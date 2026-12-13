@@ -6,6 +6,7 @@ import type { HandLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { PALM_LINE_NAMES, type HandSide, type PalmGeometry, type PalmLine, type PalmLineId, type PalmPoint } from "@/lib/palm";
 import { createPalmCrop, detectPalmLines, getHandSide } from "@/lib/vision";
 import type { Landmark } from "@/lib/vision";
+import { useAppLocale } from "@/components/LocaleProvider";
 
 type Props = {
   onPalmReady: (image: string, handSide: HandSide, geometry: PalmGeometry) => void;
@@ -24,6 +25,8 @@ const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmark
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm";
 
 export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props) {
+  const { locale } = useAppLocale();
+  const isEnglish = locale === "en";
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const detectorRef = useRef<Detector | null>(null);
@@ -31,7 +34,7 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
   const frameRef = useRef<number | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
   const [handDetected, setHandDetected] = useState(false);
-  const [status, setStatus] = useState("உள்ளங்கையைத் தெளிவாகக் காட்டும் படத்தைத் தேர்வு செய்யுங்கள்.");
+  const [status, setStatus] = useState(isEnglish ? "Choose a clear photo of your palm." : "உள்ளங்கையைத் தெளிவாகக் காட்டும் படத்தைத் தேர்வு செய்யுங்கள்.");
   const [visionReady, setVisionReady] = useState(false);
   const [visionFailed, setVisionFailed] = useState(false);
   const [detectorAttempt, setDetectorAttempt] = useState(0);
@@ -379,9 +382,9 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
   return (
     <section aria-labelledby="scanner-title" className="rounded-3xl border border-[#e7e2d6] bg-white p-4 shadow-sm sm:p-7">
       <div className="mb-4 sm:mb-5">
-        <p className="mb-1 text-xs font-bold tracking-widest text-[#237b58]">படி 1 · படம்</p>
-        <h2 id="scanner-title" className="text-lg font-bold sm:text-xl">உங்கள் உள்ளங்கையைப் படம் எடுக்கவும்</h2>
-        <p className="mt-2 text-sm text-[#6d7268]">உள்ளங்கை முழுவதும் தெரியும் வகையில் நல்ல வெளிச்சத்தில் படம் எடுக்கவும்.</p>
+        <p className="mb-1 text-xs font-bold tracking-widest text-[#237b58]">{isEnglish ? "Step 1 · Photo" : "படி 1 · படம்"}</p>
+        <h2 id="scanner-title" className="text-lg font-bold sm:text-xl">{isEnglish ? "Capture or choose your palm photo" : "உங்கள் உள்ளங்கையைப் படம் எடுக்கவும்"}</h2>
+        <p className="mt-2 text-sm text-[#6d7268]">{isEnglish ? "Take or choose a clear photo of your whole palm in good light." : "உள்ளங்கை முழுவதும் தெரியும் வகையில் நல்ல வெளிச்சத்தில் படம் எடுக்கவும்."}</p>
       </div>
 
       <div className={`palm-grid relative flex items-center justify-center overflow-hidden rounded-2xl bg-[#f0f3eb] ${cameraOn ? "min-h-[min(62vh,32rem)]" : "aspect-square max-h-[34rem] min-h-64"}`}>
@@ -397,8 +400,8 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
         {!cameraOn && !photoUrl && (
           <div className="max-w-xs px-6 py-10 text-center">
             <div className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-full bg-white text-4xl shadow-sm" aria-hidden="true">🖐🏽</div>
-            <p className="font-semibold text-[#333a31]">உள்ளங்கை முழுவதும் படத்தில் இருக்கட்டும்</p>
-            <p className="mt-2 text-sm text-[#6d7268]">கை கண்டறிதலுக்கு இணைய இணைப்பு தேவை.</p>
+            <p className="font-semibold text-[#333a31]">{isEnglish ? "Keep the whole palm visible" : "உள்ளங்கை முழுவதும் படத்தில் இருக்கட்டும்"}</p>
+            <p className="mt-2 text-sm text-[#6d7268]">{isEnglish ? "Internet access is required for hand detection." : "கை கண்டறிதலுக்கு இணைய இணைப்பு தேவை."}</p>
           </div>
         )}
         {cameraOn && (
@@ -418,13 +421,13 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
       {(cameraOn || photoUrl) && (
         <div className="mt-3 rounded-2xl border border-[#e7e2d6] bg-[#faf8f3] p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#15583d]">ரேகை வண்ணக் குறிப்பு (Ragai Highlight)</span>
+            <span className="text-xs font-bold text-[#15583d]">{isEnglish ? "Line highlights" : "ரேகை வண்ணக் குறிப்பு (Ragai Highlight)"}</span>
             <button
               type="button"
               onClick={() => setShowRagai((prev) => !prev)}
               className="rounded-full border border-[#d9ded6] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#315843] hover:bg-[#f0f3eb]"
             >
-              {showRagai ? "மறை" : "காட்டு"}
+              {showRagai ? (isEnglish ? "Hide" : "மறை") : (isEnglish ? "Show" : "காட்டு")}
             </button>
           </div>
           {showRagai && (
@@ -438,7 +441,7 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
                     : "border border-[#d9ded6] bg-white text-[#41483f] hover:bg-[#f0f3eb]"
                 }`}
               >
-                அனைத்தும்
+                {isEnglish ? "All" : "அனைத்தும்"}
               </button>
               {(Object.keys(PALM_LINE_NAMES) as PalmLineId[]).map((id) => {
                 const info = PALM_LINE_NAMES[id];
@@ -456,7 +459,7 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
                     style={selected ? { backgroundColor: info.color } : undefined}
                   >
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: selected ? "#ffffff" : info.color }} />
-                    <span>{info.ta}</span>
+                    <span>{isEnglish ? info.en : info.ta}</span>
                   </button>
                 );
               })}
@@ -468,24 +471,24 @@ export default function PalmScanner({ onPalmReady, onPalmCleared, busy }: Props)
       <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:flex sm:flex-wrap">
         {!cameraOn ? (
           <button type="button" onClick={() => void startCamera()} disabled={!visionReady || busy || working} className="min-h-12 rounded-xl bg-[#237b58] px-3 py-3 text-sm font-bold text-white transition hover:bg-[#15583d] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5">
-            {visionReady ? "📷  கேமராவைத் திற" : "கை கண்டறிதல் ஏற்றப்படுகிறது…"}
+            {visionReady ? (isEnglish ? "📷 Open camera" : "📷 கேமராவைத் திற") : (isEnglish ? "Loading hand detection…" : "கை கண்டறிதல் ஏற்றப்படுகிறது…")}
           </button>
         ) : (
           <>
-            <button type="button" onClick={capture} disabled={!handDetected || busy || working} className="min-h-12 rounded-xl bg-[#237b58] px-3 py-3 text-sm font-bold text-white transition hover:bg-[#15583d] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5">படம் எடு</button>
-            <button type="button" onClick={stopCamera} className="min-h-12 rounded-xl border border-[#d9ded6] px-3 py-3 text-sm font-semibold text-[#4c554a] sm:px-5">நிறுத்து</button>
+            <button type="button" onClick={capture} disabled={!handDetected || busy || working} className="min-h-12 rounded-xl bg-[#237b58] px-3 py-3 text-sm font-bold text-white transition hover:bg-[#15583d] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5">{isEnglish ? "Take photo" : "படம் எடு"}</button>
+            <button type="button" onClick={stopCamera} className="min-h-12 rounded-xl border border-[#d9ded6] px-3 py-3 text-sm font-semibold text-[#4c554a] sm:px-5">{isEnglish ? "Stop" : "நிறுத்து"}</button>
           </>
         )}
         <label className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#d9ded6] px-3 py-3 text-center text-sm font-semibold text-[#4c554a] transition hover:bg-[#f7f8f4] ${busy || working || !visionReady ? "pointer-events-none opacity-50" : ""}`}>
-          📷 படம் எடு / தேர்வு
+          {isEnglish ? "📷 Take / choose photo" : "📷 படம் எடு / தேர்வு"}
           <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={onFileSelected} disabled={busy || working || !visionReady} />
         </label>
         <label className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#d9ded6] px-3 py-3 text-center text-sm font-semibold text-[#4c554a] transition hover:bg-[#f7f8f4] sm:hidden ${busy || working || !visionReady ? "pointer-events-none opacity-50" : ""}`}>
-          படத்தைப் பதிவேற்று
+          {isEnglish ? "Upload photo" : "படத்தைப் பதிவேற்று"}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onFileSelected} disabled={busy || working || !visionReady} />
         </label>
       </div>
-      {working && <p className="mt-3 text-sm text-[#6d7268]">படம் செயலாக்கப்படுகிறது…</p>}
+      {working && <p className="mt-3 text-sm text-[#6d7268]">{isEnglish ? "Processing photo…" : "படம் செயலாக்கப்படுகிறது…"}</p>}
     </section>
   );
 }

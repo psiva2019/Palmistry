@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NextImage from "next/image";
 import type { PalmGeometry, PalmLineId, PalmReading } from "@/lib/palm";
 import { PALM_LINE_NAMES } from "@/lib/palm";
 import { PalmOverlay } from "@/components/PalmScanner";
+import { useAppLocale } from "@/components/LocaleProvider";
 
 const sections = [
   { keyTa: "mounts_analysis_ta", keyEn: "mounts_analysis_en", titleTa: "மேடுகளின் பாரம்பரியப் பார்வை", titleEn: "Traditional View of the Mounts", icon: "⛰️" },
@@ -21,9 +22,11 @@ type Props = {
 };
 
 export default function ReadingReport({ reading, image, geometry }: Props) {
-  const [language, setLanguage] = useState<"ta" | "en">("ta");
+  const { locale } = useAppLocale();
+  const [language, setLanguage] = useState<"ta" | "en">(locale);
   const [shareStatus, setShareStatus] = useState("");
   const [activeLineId, setActiveLineId] = useState<PalmLineId | null>(null);
+  useEffect(() => setLanguage(locale), [locale]);
   const english = language === "en";
   const summary = english
     ? `${reading.overall_summary_en}\n\n${reading.positive_guidance_en}\n\n${reading.disclaimer_en}`
@@ -44,7 +47,7 @@ export default function ReadingReport({ reading, image, geometry }: Props) {
 
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: "எனது கைரேகைப் பார்வை", text: summary });
+      if (navigator.share) await navigator.share({ title: english ? "My Palm Reading" : "எனது கைரேகைப் பார்வை", text: summary });
       else {
         await navigator.clipboard.writeText(summary);
         setShareStatus(english ? "Summary copied." : "சுருக்கம் நகலெடுக்கப்பட்டது.");
@@ -60,11 +63,11 @@ export default function ReadingReport({ reading, image, geometry }: Props) {
       <section className="overflow-hidden rounded-3xl border border-[#e7e2d6] bg-white shadow-sm">
         <div className="flex flex-col gap-6 p-5 sm:flex-row sm:p-7">
           <div className="relative mx-auto aspect-square w-full max-w-64 shrink-0 overflow-hidden rounded-2xl bg-[#eee8dc] sm:mx-0">
-            <NextImage src={image} alt="ரேகைகள் குறிக்கப்பட்ட உள்ளங்கை" width={384} height={384} unoptimized className="h-full w-full object-cover" />
+            <NextImage src={image} alt={english ? "Palm with line markings" : "ரேகைகள் குறிக்கப்பட்ட உள்ளங்கை"} width={384} height={384} unoptimized className="h-full w-full object-cover" />
             <PalmOverlay lines={geometry.lines} activeLineId={activeLineId} />
           </div>
           <div className="flex-1">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="mb-2 text-xs font-bold tracking-widest text-[#237b58]">{english ? "Your Reading" : "உங்கள் வாசிப்பு"}</p>
                 <h2 className="text-xl font-bold">{english ? "A view of your journey" : "உங்கள் பயணத்திற்கான ஒரு பார்வை"}</h2>

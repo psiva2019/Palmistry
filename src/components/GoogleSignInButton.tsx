@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth, type AuthUser, type RecentReading } from "./AuthProvider";
+import { useAppLocale } from "@/components/LocaleProvider";
 
 declare global {
   interface Window {
@@ -23,6 +24,7 @@ export default function GoogleSignInButton({ size = "medium" }: { size?: "medium
   const buttonRef = useRef<HTMLDivElement | null>(null);
   const { setSessionData, setAuthError } = useAuth();
   const [signingIn, setSigningIn] = useState(false);
+  const { locale } = useAppLocale();
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? "";
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function GoogleSignInButton({ size = "medium" }: { size?: "medium
         client_id: clientId,
         callback: async (response) => {
           if (!response.credential) {
-            setAuthError("Google உள்நுழைவுத் தகவல் கிடைக்கவில்லை.");
+            setAuthError(locale === "ta" ? "Google உள்நுழைவுத் தகவல் கிடைக்கவில்லை." : "Google sign-in information was not received.");
             return;
           }
           setSigningIn(true);
@@ -51,14 +53,25 @@ export default function GoogleSignInButton({ size = "medium" }: { size?: "medium
               user?: AuthUser;
               recentReadings?: RecentReading[];
               error?: string;
+              code?: string;
             };
             if (!res.ok || !data.user) {
-              setAuthError(data.error ?? "Google உள்நுழைவு தோல்வியடைந்தது.");
+              if (data.code === "Google token audience mismatch.") {
+                setAuthError(locale === "ta"
+                  ? "Google Client ID பொருந்தவில்லை. Vercel மற்றும் Google Cloud அமைப்புகளைச் சரிபார்க்கவும்."
+                  : "Google Client ID mismatch. Check the Vercel and Google Cloud settings.");
+              } else if (data.code === "Google email is not verified.") {
+                setAuthError(locale === "ta"
+                  ? "Google கணக்கு மின்னஞ்சல் உறுதிப்படுத்தப்படவில்லை."
+                  : "Your Google account email is not verified.");
+              } else {
+                setAuthError(data.error ?? (locale === "ta" ? "Google உள்நுழைவு தோல்வியடைந்தது." : "Google sign-in failed."));
+              }
               return;
             }
             setSessionData(data.user, data.recentReadings ?? []);
           } catch {
-            setAuthError("Google உள்நுழைவில் பிழை ஏற்பட்டது. மீண்டும் முயலுங்கள்.");
+            setAuthError(locale === "ta" ? "Google உள்நுழைவில் பிழை ஏற்பட்டது. மீண்டும் முயலுங்கள்." : "Google sign-in failed. Please try again.");
           } finally {
             setSigningIn(false);
           }
@@ -69,7 +82,7 @@ export default function GoogleSignInButton({ size = "medium" }: { size?: "medium
         size,
         shape: "pill",
         text: "signin_with",
-        locale: "ta",
+        locale,
       });
     };
 
@@ -93,12 +106,12 @@ export default function GoogleSignInButton({ size = "medium" }: { size?: "medium
       cancelled = true;
       script.removeEventListener("load", renderGoogleButton);
     };
-  }, [clientId, setAuthError, setSessionData, size]);
+  }, [clientId, locale, setAuthError, setSessionData, size]);
 
   if (!clientId) {
     return (
       <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-        Google Client ID இல்லை
+        {locale === "ta" ? "Google Client ID இல்லை" : "Google Client ID is missing"}
       </span>
     );
   }

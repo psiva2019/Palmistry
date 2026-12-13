@@ -92,7 +92,10 @@ export function getSessionCookieOptions(maxAge = SESSION_MAX_AGE_SECONDS) {
 }
 
 export async function verifyGoogleIdToken(idToken: string): Promise<VerifiedGoogleProfile> {
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
+  const clientId = (
+    process.env.GOOGLE_CLIENT_ID?.trim()
+    || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()
+  );
   if (!clientId) {
     throw new Error("NEXT_PUBLIC_GOOGLE_CLIENT_ID is not configured.");
   }
@@ -100,7 +103,7 @@ export async function verifyGoogleIdToken(idToken: string): Promise<VerifiedGoog
   const url = new URL("https://oauth2.googleapis.com/tokeninfo");
   url.searchParams.set("id_token", idToken);
 
-  const response = await fetch(url.toString(), { cache: "no-store" });
+  const response = await fetch(url.toString(), { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
     throw new Error("Invalid Google ID token.");
   }
@@ -109,17 +112,11 @@ export async function verifyGoogleIdToken(idToken: string): Promise<VerifiedGoog
   const validIssuer = data.iss === "accounts.google.com" || data.iss === "https://accounts.google.com";
   const exp = Number(data.exp ?? 0);
 
-  if (
-    data.aud !== clientId
-    || !validIssuer
-    || data.email_verified !== "true"
-    || !data.sub
-    || !data.email
-    || !Number.isFinite(exp)
-    || exp < Math.floor(Date.now() / 1000)
-  ) {
-    throw new Error("Google token verification failed.");
-  }
+  if (data.aud !== clientId) throw new Error("Google token audience mismatch.");
+  if (!validIssuer) throw new Error("Google token issuer mismatch.");
+  if (data.email_verified !== "true") throw new Error("Google email is not verified.");
+  if (!data.sub || !data.email) throw new Error("Google token profile is incomplete.");
+  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) throw new Error("Google token expired.");
 
   return {
     sub: data.sub,

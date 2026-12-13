@@ -23,6 +23,10 @@ Open `.env.local` and set your server-side key:
 
 ```dotenv
 GEMINI_API_KEY=your-google-ai-studio-api-key
+GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
+APP_ENCRYPTION_SECRET=replace-with-a-long-random-secret
+NEXT_PUBLIC_APP_LOCALE=en
 ```
 
 Then start the development server:

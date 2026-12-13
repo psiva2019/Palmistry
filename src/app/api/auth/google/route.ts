@@ -48,9 +48,14 @@ export async function POST(request: Request) {
     });
     return response;
   } catch (error) {
-    console.error("[Palmistry] Google auth failed:", error);
+    const message = error instanceof Error ? error.message : "Unknown Google verification error";
+    console.error("[Palmistry] Google auth failed:", {
+      message,
+      hasClientId: Boolean(process.env.GOOGLE_CLIENT_ID?.trim() || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()),
+      hasEncryptionSecret: Boolean(process.env.APP_ENCRYPTION_SECRET?.trim()),
+    });
     return NextResponse.json(
-      { error: "Google உள்நுழைவைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயலுங்கள்." },
+      { error: "Google உள்நுழைவைச் சரிபார்க்க முடியவில்லை.", code: message },
       { status: 401 },
     );
   }
