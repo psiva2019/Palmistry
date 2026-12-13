@@ -19,6 +19,65 @@ body {
   font-family: "Noto Sans Tamil", system-ui, sans-serif;
 }
 
+:root[data-theme="black"] {
+  color-scheme: dark;
+  --background: #050505;
+  --foreground: #f4f4f4;
+  --muted: #a8aaa4;
+  --green: #55bd8f;
+  --green-dark: #86d4b2;
+  --cream: #171717;
+}
+
+:root[data-theme="black"] body,
+:root[data-theme="black"] main {
+  background: #050505 !important;
+  color: #f4f4f4;
+}
+
+:root[data-theme="black"] header {
+  border-color: #262626 !important;
+  background: rgba(5, 5, 5, 0.96) !important;
+}
+
+:root[data-theme="black"] .bg-white,
+:root[data-theme="black"] [class*="bg-[#faf8f3]"],
+:root[data-theme="black"] [class*="bg-[#f6f7f2]"],
+:root[data-theme="black"] [class*="bg-[#f3f5ef]"],
+:root[data-theme="black"] [class*="bg-[#eee8dc]"],
+:root[data-theme="black"] [class*="bg-[#f0eadc]"] {
+  background-color: #121212 !important;
+}
+
+:root[data-theme="black"] [class*="border-[#"],
+:root[data-theme="black"] [class*="border-t border"] {
+  border-color: #2d2d2d !important;
+}
+
+:root[data-theme="black"] [class*="text-[#20231f]"],
+:root[data-theme="black"] [class*="text-[#41483f]"],
+:root[data-theme="black"] [class*="text-[#50564d]"],
+:root[data-theme="black"] [class*="text-[#62685f]"],
+:root[data-theme="black"] [class*="text-[#646b60]"],
+:root[data-theme="black"] [class*="text-[#665d4c]"],
+:root[data-theme="black"] [class*="text-[#776c56]"],
+:root[data-theme="black"] [class*="text-[#777263]"] {
+  color: #ededed !important;
+}
+
+:root[data-theme="black"] [class*="text-[#6d7268]"],
+:root[data-theme="black"] [class*="text-[#777d72]"],
+:root[data-theme="black"] [class*="text-[#7b8177]"],
+:root[data-theme="black"] [class*="text-[#85887f]"] {
+  color: #aaa !important;
+}
+
+:root[data-theme="black"] [class*="bg-[#e8f1e8]"],
+:root[data-theme="black"] [class*="bg-[#eef7f1]"],
+:root[data-theme="black"] [class*="bg-[#e2f0e5]"] {
+  background-color: #17251f !important;
+}
+
 button, input { font: inherit; }
 button { cursor: pointer; }
 

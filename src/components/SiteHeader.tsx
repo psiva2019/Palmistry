@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import GoogleSignInButton from "./GoogleSignInButton";
 
@@ -14,6 +15,31 @@ const NAV_LINKS = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const { user, loading, authError, logout } = useAuth();
+  const [theme, setTheme] = useState<"light" | "black">("light");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("palmistry-theme");
+    const nextTheme = saved === "black" ? "black" : "light";
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+  }, []);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!settingsRef.current?.contains(event.target as Node)) setSettingsOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [settingsOpen]);
+
+  const selectTheme = (nextTheme: "light" | "black") => {
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    window.localStorage.setItem("palmistry-theme", nextTheme);
+  };
 
   return (
     <header className="sticky top-0 z-20 border-b border-[#e8e4da]/80 bg-[#faf8f3]/95 backdrop-blur">
@@ -44,6 +70,41 @@ export default function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <div ref={settingsRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((open) => !open)}
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#dce4d9] bg-white text-base text-[#41483f] transition hover:bg-[#e8f1e8]"
+              aria-label="App settings"
+              aria-expanded={settingsOpen}
+            >
+              ⚙
+            </button>
+            {settingsOpen && (
+              <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#dce4d9] bg-white p-3 shadow-lg">
+                <p className="mb-2 text-xs font-bold text-[#15583d]">Settings</p>
+                <p className="mb-2 text-[11px] text-[#6d7268]">Theme</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => selectTheme("light")}
+                    className={`rounded-xl border px-2 py-2 text-xs font-bold ${theme === "light" ? "border-[#237b58] bg-[#e8f1e8] text-[#15583d]" : "border-[#dce4d9] text-[#41483f]"}`}
+                    aria-pressed={theme === "light"}
+                  >
+                    ☀️ Light
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => selectTheme("black")}
+                    className={`rounded-xl border px-2 py-2 text-xs font-bold ${theme === "black" ? "border-[#237b58] bg-[#e8f1e8] text-[#15583d]" : "border-[#dce4d9] text-[#41483f]"}`}
+                    aria-pressed={theme === "black"}
+                  >
+                    🌑 Black
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
           {loading ? (
             <span className="rounded-full border border-[#dce4d9] bg-white px-3 py-1.5 text-xs text-[#6d7268]">
               சரிபார்க்கிறது…

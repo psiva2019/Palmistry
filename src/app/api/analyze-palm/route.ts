@@ -40,6 +40,7 @@ const responseSchema = {
   type: Type.OBJECT,
   properties: {
     overall_summary_ta: { type: Type.STRING },
+    overall_summary_en: { type: Type.STRING },
     lines: {
       type: Type.ARRAY,
       items: {
@@ -49,9 +50,11 @@ const responseSchema = {
           line_name_en: { type: Type.STRING },
           visual_observation_ta: { type: Type.STRING },
           life_prediction_ta: { type: Type.STRING },
+          visual_observation_en: { type: Type.STRING },
+          life_prediction_en: { type: Type.STRING },
           strength_score: { type: Type.INTEGER },
         },
-        required: ["line_name_ta", "line_name_en", "visual_observation_ta", "life_prediction_ta", "strength_score"],
+        required: ["line_name_ta", "line_name_en", "visual_observation_ta", "life_prediction_ta", "visual_observation_en", "life_prediction_en", "strength_score"],
       },
     },
     mounts_analysis_ta: { type: Type.STRING },
@@ -60,9 +63,16 @@ const responseSchema = {
     health_and_wellness_ta: { type: Type.STRING },
     positive_guidance_ta: { type: Type.STRING },
     disclaimer_ta: { type: Type.STRING },
+    mounts_analysis_en: { type: Type.STRING },
+    career_and_wealth_en: { type: Type.STRING },
+    relationships_and_family_en: { type: Type.STRING },
+    health_and_wellness_en: { type: Type.STRING },
+    positive_guidance_en: { type: Type.STRING },
+    disclaimer_en: { type: Type.STRING },
   },
   required: [
     "overall_summary_ta",
+    "overall_summary_en",
     "lines",
     "mounts_analysis_ta",
     "career_and_wealth_ta",
@@ -70,6 +80,12 @@ const responseSchema = {
     "health_and_wellness_ta",
     "positive_guidance_ta",
     "disclaimer_ta",
+    "mounts_analysis_en",
+    "career_and_wealth_en",
+    "relationships_and_family_en",
+    "health_and_wellness_en",
+    "positive_guidance_en",
+    "disclaimer_en",
   ],
 };
 
@@ -121,6 +137,8 @@ type PalmLineResult = {
   line_name_en: string;
   visual_observation_ta: string;
   life_prediction_ta: string;
+  visual_observation_en: string;
+  life_prediction_en: string;
   strength_score: number;
 };
 
@@ -130,6 +148,9 @@ function isPalmReading(value: unknown): value is Record<string, unknown> {
   const requiredTextFields = [
     "overall_summary_ta", "mounts_analysis_ta", "career_and_wealth_ta",
     "relationships_and_family_ta", "health_and_wellness_ta", "positive_guidance_ta",
+    "overall_summary_en", "mounts_analysis_en", "career_and_wealth_en",
+    "relationships_and_family_en", "health_and_wellness_en", "positive_guidance_en",
+    "disclaimer_en",
   ];
   if (requiredTextFields.some((field) => typeof record[field] !== "string" || !(record[field] as string).trim())) return false;
   if (!Array.isArray(record.lines) || record.lines.length !== 4) return false;
@@ -140,6 +161,8 @@ function isPalmReading(value: unknown): value is Record<string, unknown> {
       && typeof item.line_name_en === "string"
       && typeof item.visual_observation_ta === "string"
       && typeof item.life_prediction_ta === "string"
+      && typeof item.visual_observation_en === "string"
+      && typeof item.life_prediction_en === "string"
       && typeof item.strength_score === "number"
       && Number.isInteger(item.strength_score)
       && item.strength_score >= 1
@@ -199,13 +222,13 @@ export async function POST(request: Request) {
     quality: geometry.quality,
   });
   const names = lineIds.map((id) => `${PALM_LINE_NAMES[id].ta} (${PALM_LINE_NAMES[id].en})`).join(", ");
-  const prompt = `நீங்கள் தமிழர் கைரேகை மரபை அறிந்த, பொறுப்பான தமிழ் பண்பாட்டு விளக்குநர். இயல்பான, மரியாதையான, எளிய தமிழில் கீழே உள்ள JSON வடிவில் மட்டும் பதிலளிக்கவும்.
+  const prompt = `நீங்கள் தமிழர் கைரேகை மரபை அறிந்த, பொறுப்பான தமிழ் மற்றும் ஆங்கிலப் பண்பாட்டு விளக்குநர். இயல்பான, மரியாதையான, எளிய தமிழிலும் ஆங்கிலத்திலும் கீழே உள்ள JSON வடிவில் மட்டும் பதிலளிக்கவும்.
 
 படத்தில் உள்ளங்கை ரேகைகளின் மேம்படுத்தப்பட்ட சிறு பகுதி உள்ளது. இணைக்கப்பட்ட கோடு வடிவங்கள் landmarks அடிப்படையிலான வழிகாட்டி மதிப்பீடுகள் மட்டுமே; அவை சரிபார்க்கப்பட்ட ரேகை-பிரிப்பு மாதிரி அல்ல. படத்தில் தெளிவாகத் தெரிவதையே காட்சி கவனிப்பாகக் குறிப்பிடுங்கள்; தெரியாத நுணுக்கங்களை உண்மையாகக் கூறாதீர்கள். சுட்டுக் காட்டிய நான்கு ரேகைகளையும், வலிமை மதிப்பெண்களையும் உள்ளடக்குங்கள். ${names}
 
 சூழல்: காட்டப்பட்ட கை ${handSide}; பயனர் ஆதிக்கக் கை ${dominantHand}; பாலினத் தேர்வு ${gender}. பாலினத்தை வைத்து குணம் அல்லது விதியை ஊகிக்காதீர்கள். ஆதிக்கக் கை/மற்ற கை பற்றிய மரபு விளக்கத்தை உறுதியான உண்மையாக அல்ல, பாரம்பரியப் பார்வையாக மட்டும் சொல்லுங்கள்.
 
-எல்லா புலங்களும் தமிழில் இருக்கட்டும்; line_name_en மட்டும் ஆங்கிலப் பெயராக இருக்கட்டும். ஒட்டுமொத்தச் சுருக்கம் 3-4 வாக்கியங்கள். ஒவ்வொரு ரேகைக்கும் சுருக்கமான காட்சி கவனிப்பு, ஊக்கமளிக்கும் பாரம்பரியப் பொருள், 1-100 மதிப்பெண் (காட்சி தெளிவு/பாரம்பரிய வாசிப்பு வலிமை; அறிவியல் அளவீடு அல்ல) கொடுக்கவும். மேடுகள்: குரு, சனி, சூரியன், புதன், சுக்கிரன். தொழில்/செல்வம், உறவு/குடும்பம், நல்வாழ்வு, நடைமுறை நல்வழி ஆகியவற்றைப் பிரித்துக் கூறுங்கள்.
+*_ta புலங்களில் தமிழில் பதிலளிக்கவும்; *_en புலங்களில் ஆங்கிலத்தில் பதிலளிக்கவும். line_name_ta தமிழ்ப் பெயராகவும் line_name_en ஆங்கிலப் பெயராகவும் இருக்கட்டும். ஒட்டுமொத்தச் சுருக்கம் ஒவ்வொரு மொழிக்கும் 3-4 வாக்கியங்கள். ஒவ்வொரு ரேகைக்கும் சுருக்கமான காட்சி கவனிப்பு, ஊக்கமளிக்கும் பாரம்பரியப் பொருள், 1-100 மதிப்பெண் (காட்சி தெளிவு/பாரம்பரிய வாசிப்பு வலிமை; அறிவியல் அளவீடு அல்ல) தமிழ் மற்றும் ஆங்கிலத்தில் கொடுக்கவும். மேடுகள்: குரு, சனி, சூரியன், புதன், சுக்கிரன். தொழில்/செல்வம், உறவு/குடும்பம், நல்வாழ்வு, நடைமுறை நல்வழி ஆகியவற்றைப் பிரித்துக் கூறுங்கள்.
 
 முக்கிய பாதுகாப்பு: மரணம், ஆயுள் நீளம், விபத்து, நோய், கருத்தரிப்பு போன்றவற்றை கணிக்காதீர்கள்; மருத்துவ நோயறிதல், சிகிச்சை அல்லது உறுதியான விதிக் கூற்றுகள் வேண்டாம். நல்வாழ்வு பகுதியில் மருத்துவ ஆலோசனை அல்ல என்பதைத் தெளிவுபடுத்தி பொதுவான சுயபராமரிப்பு மட்டுமே கூறுங்கள். பயமுறுத்தல்/பரிகாரம் விற்பனை/மூடநம்பிக்கையை கட்டாயப்படுத்துதல் கூடாது. இறுதியில் இந்தப் பார்வை கலாசார/பொழுதுபோக்கு நோக்கிலானது என்று பணிவான தமிழில் குறிப்பிடுங்கள்.
 
@@ -267,11 +290,14 @@ export async function POST(request: Request) {
     return Response.json({
       requestId,
       overall_summary_ta: reading.overall_summary_ta,
+      overall_summary_en: reading.overall_summary_en,
       lines: normalizedLines.map((line) => ({
         line_name_ta: line.line_name_ta,
         line_name_en: line.line_name_en,
         visual_observation_ta: line.visual_observation_ta,
         life_prediction_ta: line.life_prediction_ta,
+        visual_observation_en: line.visual_observation_en,
+        life_prediction_en: line.life_prediction_en,
         strength_score: line.strength_score,
       })),
       mounts_analysis_ta: reading.mounts_analysis_ta,
@@ -280,6 +306,12 @@ export async function POST(request: Request) {
       health_and_wellness_ta: reading.health_and_wellness_ta,
       positive_guidance_ta: reading.positive_guidance_ta,
       disclaimer_ta: DISCLAIMER,
+      mounts_analysis_en: reading.mounts_analysis_en,
+      career_and_wealth_en: reading.career_and_wealth_en,
+      relationships_and_family_en: reading.relationships_and_family_en,
+      health_and_wellness_en: reading.health_and_wellness_en,
+      positive_guidance_en: reading.positive_guidance_en,
+      disclaimer_en: String(reading.disclaimer_en),
     }, {
       headers: { "Cache-Control": "no-store", "X-Request-ID": requestId },
     });

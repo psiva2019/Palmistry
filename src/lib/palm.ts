@@ -24,6 +24,8 @@ export type PalmReading = {
     line_name_en: string;
     visual_observation_ta: string;
     life_prediction_ta: string;
+    visual_observation_en: string;
+    life_prediction_en: string;
     strength_score: number;
   }>;
   mounts_analysis_ta: string;
@@ -32,6 +34,13 @@ export type PalmReading = {
   health_and_wellness_ta: string;
   positive_guidance_ta: string;
   disclaimer_ta: string;
+  overall_summary_en: string;
+  mounts_analysis_en: string;
+  career_and_wealth_en: string;
+  relationships_and_family_en: string;
+  health_and_wellness_en: string;
+  positive_guidance_en: string;
+  disclaimer_en: string;
 };
 
 export const PALM_LINE_NAMES: Record<PalmLineId, { ta: string; en: string; color: string }> = {
