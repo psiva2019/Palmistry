@@ -35,6 +35,7 @@ let dbInstance: DatabaseSync | null = null;
 function getDbPath() {
   const configured = process.env.SQLITE_DB_PATH?.trim();
   if (configured) return configured;
+  if (process.env.VERCEL === "1") return "/tmp/palmistry.db";
   return path.join(process.cwd(), "data", "palmistry.db");
 }
 

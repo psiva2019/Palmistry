@@ -3,13 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "./AuthProvider";
-import GoogleSignInButton from "./GoogleSignInButton";
 import { useAppLocale } from "@/components/LocaleProvider";
 
 export default function SiteHeader() {
   const pathname = usePathname();
-  const { user, loading, authError, logout } = useAuth();
   const { locale, setLocale } = useAppLocale();
   const navLinks = locale === "ta"
     ? [
@@ -131,44 +128,8 @@ export default function SiteHeader() {
               </div>
             )}
           </div>
-          <div className="hidden sm:block">
-          {loading ? (
-            <span className="rounded-full border border-[#dce4d9] bg-white px-3 py-1.5 text-xs text-[#6d7268]">
-              {locale === "ta" ? "சரிபார்க்கிறது…" : "Checking…"}
-            </span>
-          ) : user ? (
-            <div className="flex items-center gap-2 rounded-full border border-[#dce4d9] bg-white py-1 pl-1.5 pr-3">
-              {user.picture ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.picture} alt={user.name} className="h-7 w-7 rounded-full object-cover" referrerPolicy="no-referrer" />
-              ) : (
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-[#e8f1e8] text-xs font-bold text-[#15583d]">
-                  {user.name.slice(0, 1).toUpperCase()}
-                </span>
-              )}
-              <div className="hidden text-left sm:block">
-                <p className="max-w-28 truncate text-xs font-bold text-[#15583d]">{user.name}</p>
-                <p className="text-[10px] text-[#6d7268]">{locale === "ta" ? "வாசிப்புகள்" : "Readings"}: {user.readingCount}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className="ml-1 rounded-full bg-[#f3f5ef] px-2.5 py-1 text-[11px] font-semibold text-[#41483f] transition hover:bg-[#e5ebe0]"
-              >
-                {locale === "ta" ? "வெளியேறு" : "Sign out"}
-              </button>
-            </div>
-          ) : (
-            <GoogleSignInButton size="medium" />
-          )}
-          </div>
         </div>
       </div>
-      {authError && (
-        <div className="border-t border-red-200 bg-red-50 px-4 py-2 text-center text-xs font-medium text-red-800">
-          {authError}
-        </div>
-      )}
     </header>
   );
 }

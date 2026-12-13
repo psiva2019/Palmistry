@@ -1,7 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { z } from "zod";
-import { getServerSession } from "@/lib/auth";
-import { recordUserReading } from "@/lib/db";
 import { PALM_LINE_NAMES } from "@/lib/palm";
 
 export const runtime = "nodejs";
@@ -173,11 +171,6 @@ function isPalmReading(value: unknown): value is Record<string, unknown> {
 export async function POST(request: Request) {
   const requestId = getRequestId(request);
   const startedAt = Date.now();
-  const session = await getServerSession();
-  if (!session) {
-    logRequest(requestId, "unauthorized", { status: 401 });
-    return errorResponse(requestId, "வாசிப்பைப் பெற முதலில் Google கணக்கில் உள்நுழையவும்.", 401);
-  }
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   logRequest(requestId, "request_received", {
     method: request.method,
@@ -275,18 +268,7 @@ export async function POST(request: Request) {
       const matching = returnedLines.find((line) => line.line_name_en === expected.en) ?? returnedLines[index];
       return { ...matching, line_name_ta: expected.ta, line_name_en: expected.en };
     });
-    recordUserReading({
-      userId: session.userId,
-      requestId,
-      handSide,
-      dominantHand,
-      gender,
-      brightness: geometry.quality.brightness,
-      sharpness: geometry.quality.sharpness,
-      tiltDegrees: geometry.quality.tiltDegrees,
-      overallSummaryTa: String(reading.overall_summary_ta),
-    });
-    logRequest(requestId, "request_succeeded", { durationMs: Date.now() - startedAt, userId: session.userId });
+    logRequest(requestId, "request_succeeded", { durationMs: Date.now() - startedAt });
     return Response.json({
       requestId,
       overall_summary_ta: reading.overall_summary_ta,

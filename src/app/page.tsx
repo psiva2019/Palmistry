@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { useAuth } from "@/components/AuthProvider";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
 import PalmScanner from "@/components/PalmScanner";
 import ReadingReport from "@/components/ReadingReport";
 import SiteHeader from "@/components/SiteHeader";
@@ -39,7 +37,6 @@ function getErrorDetails(error: unknown) {
 export default function Home() {
   const { locale } = useAppLocale();
   const isEnglish = locale === "en";
-  const { user, recentReadings, refreshSession } = useAuth();
   const [image, setImage] = useState("");
   const [handSide, setHandSide] = useState<HandSide>("வலது கை");
   const [geometry, setGeometry] = useState<PalmGeometry | null>(null);
@@ -69,10 +66,6 @@ export default function Home() {
   const recommendedHand: HandSide | null = gender === "ஆண்" ? "வலது கை" : gender === "பெண்" ? "இடது கை" : null;
 
   const analyze = async () => {
-    if (!user) {
-      setError("வாசிப்பைப் பெற முதலில் Google கணக்கில் உள்நுழையவும்.");
-      return;
-    }
     if (!image || !geometry) {
       setError("முதலில் உள்ளங்கைப் படத்தைத் தேர்வு செய்யுங்கள்.");
       return;
@@ -130,7 +123,6 @@ export default function Home() {
         throw new Error("error" in result && result.error ? result.error : `வாசிப்பைப் பெற முடியவில்லை (HTTP ${response.status}).`);
       }
       setReading(result as PalmReading);
-      void refreshSession();
       window.setTimeout(() => document.getElementById("reading-report")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     } catch (caught) {
       const errorDetails = getErrorDetails(caught);
@@ -216,15 +208,6 @@ export default function Home() {
                   </p>
                 )}
               </div>
-              {!user && (
-                <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#e7e2d6] bg-[#faf8f3] p-4 sm:flex-row sm:items-center">
-                  <div className="text-xs leading-5 text-[#41483f]">
-                    <p className="font-bold text-[#15583d]">{isEnglish ? "Sign in with Google" : "Google கணக்கில் உள்நுழையவும்"}</p>
-                    <p className="text-[#6d7268]">{isEnglish ? "Your reading count and short history will be kept securely." : "உங்கள் வாசிப்பு எண்ணிக்கையும் சுருக்கப் பதிவும் பாதுகாப்பாகப் பராமரிக்கப்படும்."}</p>
-                  </div>
-                  <GoogleSignInButton size="medium" />
-                </div>
-              )}
               <label className="mt-5 flex items-start gap-3 rounded-xl bg-[#f6f7f2] p-3 text-xs leading-6 text-[#5e655a]">
                 <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#237b58]" />
                 <span>{isEnglish ? "I understand that my palm image will be sent to Google Gemini AI to generate a reading. This app does not save the image." : "எனது உள்ளங்கைப் படம் வாசிப்பை உருவாக்க Google Gemini AI-க்கு அனுப்பப்படும் என்பதைப் புரிந்துகொள்கிறேன். இந்தச் செயலி படத்தைச் சேமிக்காது."}</span>
@@ -259,33 +242,6 @@ export default function Home() {
               <h2 className="mb-2 font-bold">{isEnglish ? "A small reminder" : "ஒரு சிறிய நினைவூட்டல்"}</h2>
               <p className="text-sm leading-7 text-[#646b60]">{isEnglish ? "Palm reading is a cultural tradition, not a scientifically confirmed prediction. Do not use it for important life or health decisions." : "கைரேகை வாசிப்பு ஒரு கலாசார மரபு; அறிவியல் உறுதிப்படுத்தப்பட்ட எதிர்காலக் கணிப்பு அல்ல. முக்கியமான வாழ்க்கை அல்லது உடல்நல முடிவுகளுக்கு இதை அடிப்படையாகக் கொள்ள வேண்டாம்."}</p>
             </section>
-            {user && (
-              <section className="rounded-3xl border border-[#e7e2d6] bg-white p-5 sm:p-6">
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-bold text-[#15583d]">உங்கள் வாசிப்புப் பதிவு</h2>
-                  <span className="rounded-full bg-[#e8f1e8] px-2.5 py-0.5 text-xs font-bold text-[#237b58]">
-                    மொத்தம்: {user.readingCount}
-                  </span>
-                </div>
-                {recentReadings.length === 0 ? (
-                  <p className="text-xs leading-6 text-[#646b60]">இன்னும் வாசிப்புகள் பதிவு செய்யப்படவில்லை. உங்கள் முதல் வாசிப்பை உருவாக்குங்கள்.</p>
-                ) : (
-                  <ul className="space-y-2.5">
-                    {recentReadings.slice(0, 3).map((item) => (
-                      <li key={item.id} className="rounded-2xl bg-[#f6f7f2] p-3 text-xs">
-                        <div className="mb-1 flex items-center justify-between font-semibold text-[#15583d]">
-                          <span>{item.hand_side} · {item.gender}</span>
-                          <span className="text-[11px] font-normal text-[#777d72]">
-                            {new Date(item.created_at).toLocaleDateString("ta-IN")}
-                          </span>
-                        </div>
-                        <p className="line-clamp-2 leading-5 text-[#5e655a]">{item.overall_summary_ta}</p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
           </aside>
         </div>
 
