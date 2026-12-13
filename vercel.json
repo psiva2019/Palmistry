@@ -1,29 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "app": {
-      "root": ".",
-      "framework": "nextjs",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "cv-service",
-          "format": "url",
-          "env": "CV_SERVICE_URL"
-        }
-      ]
-    },
-    "cv-service": {
-      "root": "cv-service",
-      "framework": "fastapi"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "app"
-      }
-    }
-  ]
+  "framework": "nextjs"
 }

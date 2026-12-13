@@ -1,0 +1,9 @@
+.next
+.git
+.vscode
+.venv
+node_modules
+cv-service
+data
+env_data
+*.tsbuildinfo
