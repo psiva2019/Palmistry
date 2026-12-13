@@ -1,0 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+:root {
+  --background: #faf8f3;
+  --foreground: #20231f;
+  --muted: #6d7268;
+  --green: #237b58;
+  --green-dark: #15583d;
+  --cream: #f0eadc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Noto Sans Tamil", system-ui, sans-serif;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.palm-grid {
+  background-image: radial-gradient(rgba(35, 123, 88, 0.09) 0.75px, transparent 0.75px);
+  background-size: 15px 15px;
+}
+
+.report-copy { line-height: 1.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
